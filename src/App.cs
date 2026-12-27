@@ -174,7 +174,7 @@ namespace MeoTheoChuot
         public App(bool logging)
         {
             log = logging; IntPtr dc = Win.GetDC(IntPtr.Zero); dpi = Math.Max(1, Win.GetDeviceCaps(dc, 88) / 96.0); Win.ReleaseDC(IntPtr.Zero, dc); waitCur = Win.LoadCursor(IntPtr.Zero, new IntPtr(32514)); startCur = Win.LoadCursor(IntPtr.Zero, new IntPtr(32650));
-            skin = Skin.Find(set.Get("meo", "den")); clicks = set.On("vo", true); wheel = set.On("lan", true); cat.yarnOn = set.On("len", false); cat.k = Scale(); cat.speed = Speed(); Laser.Set(set.On("laser", false)); Screens(); Win.GetCursorPos(out cur);
+            skin = Skin.Find(set.Get("meo", "den")); cat.dog = skin.dog; clicks = set.On("vo", true); wheel = set.On("lan", true); cat.yarnOn = set.On("len", false); cat.k = Scale(); cat.speed = Speed(); Laser.Set(set.On("laser", false)); Screens(); Win.GetCursorPos(out cur);
             Point(); cat.Place(Meo.Cl(cat.Tx - 160 * dpi, 60, cat.w - 60), Meo.Cl(cat.Ty + 60, 80, cat.h - 30)); cat.PlaceYarn(cat.w * .5, cat.h * .6); cat.pointer = true;
             win.onMessage = OnRaw; ball.onMessage = OnBall; Win.RID[] r = { new Win.RID { page = 1, usage = 2, flags = 0x100, hwnd = win.Handle } }; Win.RegisterRawInputDevices(r, 1, Marshal.SizeOf(typeof(Win.RID))); // chỉ đăng ký CHUỘT
             BuildMenu(); tray.ContextMenuStrip = menu; tray.Text = "Mèo theo chuột"; SetIcon(); tray.Visible = true; tray.DoubleClick += delegate { hidden = !hidden; };
@@ -267,8 +267,8 @@ namespace MeoTheoChuot
         void Pick(ToolStripMenuItem group, ToolStripMenuItem on) { foreach (ToolStripMenuItem i in group.DropDownItems) i.Checked = i == on; }
         void BuildMenu()
         {
-            ToolStripMenuItem cats = Item("Chọn mèo", null), size = Item("Kích thước", null), speed = Item("Tốc độ đuổi", null), acts = Item("Động tác", null), opt = Item("Tuỳ chọn", null);
-            foreach (Skin s in Skin.All) { Skin k = s; ToolStripMenuItem i = null; i = Item(k.name, delegate { skin = k; set.Set("meo", k.id); Pick(cats, i); SetIcon(); }); i.Checked = k == skin; cats.DropDownItems.Add(i); }
+            ToolStripMenuItem cats = Item("Chọn thú", null), size = Item("Kích thước", null), speed = Item("Tốc độ đuổi", null), acts = Item("Động tác", null), opt = Item("Tuỳ chọn", null);
+            foreach (Skin s in Skin.All) { Skin k = s; ToolStripMenuItem i = null; i = Item(k.name, delegate { skin = k; cat.dog = k.dog; set.Set("meo", k.id); Pick(cats, i); SetIcon(); }); i.Checked = k == skin; cats.DropDownItems.Add(i); }
             foreach (object[] z in Sizes) { double v = (double)z[1]; ToolStripMenuItem i = null; i = Item((string)z[0], delegate { set.Set("co", v.ToString(CultureInfo.InvariantCulture)); cat.Resize(Scale()); Pick(size, i); }); i.Checked = Math.Abs(v * dpi - cat.k) < .01; size.DropDownItems.Add(i); }
             foreach (object[] z in Speeds) { double v = (double)z[1]; ToolStripMenuItem i = null; i = Item((string)z[0], delegate { set.Set("tocdo", v.ToString(CultureInfo.InvariantCulture)); cat.speed = v; Pick(speed, i); }); i.Checked = Math.Abs(v - cat.speed) < .01; speed.DropDownItems.Add(i); }
             foreach (Act a in Meo.Acts) { string id = a.id; acts.DropDownItems.Add(Item(a.name, delegate { wakeX = cat.Tx = cur.x - vx; wakeY = cat.Ty = cur.y - vy; cat.Play(id); })); }
@@ -289,7 +289,7 @@ namespace MeoTheoChuot
         /// <summary>Vẽ mặt mèo làm biểu tượng.</summary>
         public static Bitmap Face(Skin s, int n)
         {
-            Meo m = new Meo(); m.random = () => .7; m.w = m.h = 900; m.k = 1; m.Tx = 450; m.Ty = 450; m.Place(450, 450); m.Play("sit"); m.yaw = m.yh.x = Math.PI / 2 - .25; for (int i = 0; i < 100; i++) { m.yaw = Math.PI / 2 - .25; m.Tick(1 / 60.0); }
+            Meo m = new Meo(); m.dog = s.dog; m.random = () => .7; m.w = m.h = 900; m.k = 1; m.Tx = 450; m.Ty = 450; m.Place(450, 450); m.Play("sit"); m.yaw = m.yh.x = Math.PI / 2 - .25; for (int i = 0; i < 100; i++) { m.yaw = Math.PI / 2 - .25; m.Tick(1 / 60.0); }
             double k = n / 49.0; Canvas c = new Canvas(); HoaSi h = new HoaSi(c); c.Setup(n, n, k, 23, 56.5); h.Draw(m, s, false); int[] p = c.Finish(); Bitmap b = new Bitmap(n, n, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
             for (int i = 0; i < p.Length; i++) { int a = p[i] >> 24 & 255; if (a == 0) continue; int r = Math.Min(255, (p[i] >> 16 & 255) * 255 / a), g = Math.Min(255, (p[i] >> 8 & 255) * 255 / a), bl = Math.Min(255, (p[i] & 255) * 255 / a); b.SetPixel(i % n, i / n, Color.FromArgb(a, r, g, bl)); } return b;
         }

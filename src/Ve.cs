@@ -16,7 +16,8 @@ namespace MeoTheoChuot
     /// <summary>Một bộ lông. Thêm mèo mới: thêm một mục vào Skin.All.</summary>
     class Skin
     {
-        public string id, name; public bool flat = true, mask, earIn, stripes; public double fat = 1.1;
+        public string id, name; public bool flat = true, mask, earIn, stripes, dog; public double fat = 1.1;
+        public Rgba cream, earTip; public double legA = .3, legB = .85, tailA = .08, tailB = .62; // cream, earTip: chỉ dùng cho chó; A..B: đoạn chuyển màu trên chân, đuôi
         public Rgba body, mid, tip, far, stripe, outline, halo, soft, shade, lite, ear, nose, eyeRim, eyeRing, lid, dizzy;
         static Skin Make(string id, string name, int body, int mid, int tip, int far, int outline, int halo, Rgba soft, int ring, int lid, int diz)
         { return new Skin { id = id, name = name, body = Rgba.Hex(body), mid = Rgba.Hex(mid), tip = Rgba.Hex(tip), far = Rgba.Hex(far), outline = Rgba.Hex(outline), halo = Rgba.Hex(halo), soft = soft, eyeRing = Rgba.Hex(ring), lid = Rgba.Hex(lid), dizzy = Rgba.Hex(diz) }; }
@@ -28,7 +29,10 @@ namespace MeoTheoChuot
             Skin trang = Make("trang", "Mèo trắng", 0xfcfcfe, 0xfcfcfe, 0xfcfcfe, 0xdee2ee, 0x7e859c, 0xa9b3d2, new Rgba(84, 96, 140, .07), 0x5db4f2, 0x4a5068, 0xcfe8fb); trang.earIn = true; trang.ear = Rgba.Hex(0xf7b9c0);
             Skin xiem = Make("xiem", "Mèo Xiêm", 0xfcefdb, 0xd6b292, 0x68463c, 0x603e46, 0x3b2521, 0xf3dfc6, new Rgba(122, 70, 58, .085), 0xffffff, 0x24130f, 0xfff7ea);
             xiem.fat = 1; xiem.flat = false; xiem.mask = true; xiem.earIn = true; xiem.ear = Rgba.Hex(0xd99a8c); xiem.nose = Rgba.Hex(0x24130f); xiem.eyeRim = Rgba.Hex(0x9a6e5c); xiem.shade = new Rgba(128, 72, 70, .17); xiem.lite = new Rgba(255, 255, 255, .3);
-            return new[] { den, muop, trang, xiem };
+            // chó Shiba: lông vàng cam, mõm - má - ngực - bụng - bàn chân màu kem
+            Skin shiba = Make("shiba", "Chó Shiba", 0xe5a55c, 0xfff0d8, 0xfff0d8, 0xb06f36, 0x7b4522, 0xffdfae, new Rgba(104, 56, 22, .085), 0xfffaf0, 0x3b2216, 0xfff3dc); shiba.dog = true; shiba.fat = 1.14; shiba.cream = Rgba.Hex(0xfff0d8); shiba.earTip = Rgba.Hex(0xcb8440);
+            shiba.earIn = true; shiba.ear = Rgba.Hex(0xf7cdb0); shiba.nose = Rgba.Hex(0x2b1b18); shiba.legA = .46; shiba.legB = .8; shiba.tailA = .5; shiba.tailB = .98;
+            return new[] { den, muop, trang, xiem, shiba };
         }
         public static Skin Find(string id) { foreach (Skin s in All) if (s.id == id) return s; return All[0]; }
     }
@@ -212,11 +216,11 @@ namespace MeoTheoChuot
                 l.b.Add(Pr(ft, 3.7)); l.b.Add(Pr(new V(ft.x + dX * 1.6, ft.y + dY * 1.6, ft.z + .1), 3.7)); l.far = Sm(.6, -2.6, Pr(f.W(b.x, s * 4, b.z)).d - Pr(f.W(b.x, 0, b.z)).d);
             }
             // ---- đuôi, đầu, tai
-            List<B> tl = new List<B>(); double td = 0; for (int i = 0; i <= Meo.TN; i++) { TailJoint t = m.tail[i]; B b = Pr(new V(t.x - m.X, t.y - m.Y, t.z), L(3.5, 2.35, i / (double)Meo.TN)); tl.Add(b); td += b.d / (Meo.TN + 1); }
-            double hy = m.p(J.hy), hp = m.p(J.hp) + .16, hr = m.p(J.hr); hcy = Cos(hy); hsy = Sin(hy); hcp = Cos(hp); hsp = Sin(hp); hcr = Cos(hr); hsr = Sin(hr); double sx = R * .7, sz = -R * .3, sr = R * .36; B c0 = HB(0, 0, 0, R);
-            List<B> skull = new List<B> { c0, HB(0, R * .3, -R * .2, R * .84), HB(0, -R * .3, -R * .2, R * .84) }, snout = new List<B> { HB(sx, 0, sz, sr), HB(sx * .7, 0, sz * .7, sr * 1.15) }; double front = Pr(H(1, 0, 0)).d - c0.d;
+            List<B> tl = new List<B>(); double td = 0; for (int i = 0; i <= Meo.TN; i++) { TailJoint t = m.tail[i]; B b = Pr(new V(t.x - m.X, t.y - m.Y, t.z), K.dog ? L(4.3, 3.0, Sm(.35, 1, i / (double)Meo.TN)) : L(3.5, 2.35, i / (double)Meo.TN)); tl.Add(b); td += b.d / (Meo.TN + 1); }
+            double hy = m.p(J.hy), hp = m.p(J.hp) + .16, hr = m.p(J.hr); hcy = Cos(hy); hsy = Sin(hy); hcp = Cos(hp); hsp = Sin(hp); hcr = Cos(hr); hsr = Sin(hr); double sx = R * (K.dog ? .87 : .7), sz = -R * (K.dog ? .36 : .3), sr = R * .36; B c0 = HB(0, 0, 0, R);
+            List<B> skull = new List<B> { c0, HB(0, R * .3, -R * .2, R * .84), HB(0, -R * .3, -R * .2, R * .84) }, snout = new List<B> { HB(sx, 0, sz, sr), HB(sx * .7, 0, sz * .7, sr * 1.15) }; if (K.dog) { skull.Add(HB(R * .02, R * .55, -R * .36, R * .68)); skull.Add(HB(R * .02, -R * .55, -R * .36, R * .68)); } double front = Pr(H(1, 0, 0)).d - c0.d;
             List<B>[] ear = { new List<B>(), new List<B>() }, inner = { new List<B>(), new List<B>() };
-            for (int e = 0; e < 2; e++) { double s = e == 0 ? 1 : -1, w = Cl(m.p(e == 0 ? J.earL : J.earR), -.6, .6), tx = -1.5 + w * 11, ty = s * R * (.98 + Math.Abs(w) * .2), tz = R * (1.55 - Math.Abs(w) * .35); for (int i = 0; i <= 15; i++) { double u = i / 15.0; ear[e].Add(HB(L(-.5, tx, u), L(s * R * .52, ty, u), L(R * .56, tz, u), L(R * .5, 1.05, Math.Pow(u, .85)))); if (i < 13) inner[e].Add(HB(L(3.2, tx + 1.5, u), L(s * R * .55, ty, u), L(R * .66, tz - 1, u), L(R * .27, .7, u))); } }
+            for (int e = 0; e < 2; e++) { double s = e == 0 ? 1 : -1, w = Cl(m.p(e == 0 ? J.earL : J.earR), -.6, .6), tx = -1.5 + w * 11, ty = s * R * ((K.dog ? .93 : .98) + Math.Abs(w) * .2), tz = R * ((K.dog ? 1.4 : 1.55) - Math.Abs(w) * .35); for (int i = 0; i <= 15; i++) { double u = i / 15.0; ear[e].Add(HB(L(-.5, tx, u), L(s * R * .52, ty, u), L(R * .56, tz, u), L(R * (K.dog ? .46 : .5), K.dog ? 1.5 : 1.05, Math.Pow(u, .85)))); if (i < 13) inner[e].Add(HB(L(3.2, tx + 1.5, u), L(s * R * .55, ty, u), L(R * .66, tz - 1, u), L(R * .27, .7, u))); } }
 
             double air = Math.Max(0, m.lift); List<List<B>> all = new List<List<B>> { tor, neck, legs[0].b, legs[1].b, legs[2].b, legs[3].b, tl, skull, snout, ear[0], ear[1] };
             GroundShadow(all, Cl(1 - air * .013, .55, 1)); Effects(); Orbit(c0, false);
@@ -224,29 +228,29 @@ namespace MeoTheoChuot
             Field Fl = New().Add(tl, 3), Fh = New().Add(skull, 3).Add(snout, 3).Add(ear[0], 4).Add(ear[1], 4), U = New().Union(Fb, 2.2f).Union(Fh, 2.2f).Union(Fl, 2.2f);
             U.Fill(1.55, bright ? K.halo : K.outline); double dm = Pr(f.W(mid.x, mid.y, mid.z)).d, dh = c0.d - dm; td -= dm;
             // ---- vẽ từ xa đến gần
-            Action<Leg> paintLeg = l => Dense(l.b, Fine(), l.far > .02 ? 0 : K.flat ? .4 : .28, (b, u) => c.Disc(b.x, b.y, b.r + .25, Band(u, LegBand) ? Rgba.Mix(K.stripe, K.far, l.far * .3) : Coat(u, .3, .85, l.far), Fb)); bool plain = K.id == "den";
+            Action<Leg> paintLeg = l => Dense(l.b, Fine(), l.far > .02 ? 0 : K.flat ? .4 : .28, (b, u) => c.Disc(b.x, b.y, b.r + .25, Band(u, LegBand) ? Rgba.Mix(K.stripe, K.far, l.far * .3) : Coat(u, K.legA, K.legB, l.far), Fb)); bool plain = K.id == "den";
             Action body = () => {
-                Fb.Fill(0, K.body); List<Leg> o = new List<Leg>(legs); o.Sort((a, b) => b.far.CompareTo(a.far)); if (!plain) { foreach (Leg l in o) if (l.far > .5) paintLeg(l); Ft.Fill(0, K.body); }
-                foreach (Leg l in o) if (l.far <= .5) { if (l.m > .06) New().Add(l.b.GetRange(2, l.b.Count - 2), 3).SoftEdge(K.soft, l.m, U); if (!plain && (!K.flat || K.stripes || l.far > .02)) paintLeg(l); }
+                Fb.Fill(0, K.body); List<Leg> o = new List<Leg>(legs); o.Sort((a, b) => b.far.CompareTo(a.far)); if (!plain) { foreach (Leg l in o) if (l.far > .5) paintLeg(l); Ft.Fill(0, K.body); if (K.dog) Belly(tor, ch, Ft); }
+                foreach (Leg l in o) if (l.far <= .5) { if (l.m > .06) New().Add(l.b.GetRange(2, l.b.Count - 2), 3).SoftEdge(K.soft, l.m, U); if (!plain && (!K.flat || K.stripes || K.dog || l.far > .02)) paintLeg(l); }
                 foreach (B b in strp) c.Disc(b.x, b.y, b.r, K.stripe, Fb); };
             Action tailA = () => {
-                double al = Sm(-1, 5, td) * (K.flat ? .55 : 1); Fl.SoftEdge(K.soft, al, U);
+                double al = Sm(-1, 5, td) * (K.dog ? 1.6 : K.flat ? .55 : 1); Fl.SoftEdge(K.soft, al, U);
                 if (al > .02) { B b = tl[1]; c.Ellipse(b.x, b.y, 1, 0, 0, 1, 12, K.body, Ft, r => { double t = (r * 12 - 4) / 8; return K.body.Alpha(t <= 0 ? 1 : t < .4 ? L(1, .85, t / .4) : L(.85, 0, (t - .4) / .6)); }); }
-                if (K.flat && !K.stripes) Fl.Fill(0, K.body); else Dense(tl, Fine(), 0, (b, u) => c.Disc(b.x, b.y, b.r + 1.5, Band(u, TailBand) ? K.stripe : Coat(u, .08, .62, 0), Fl)); };
+                if (K.flat && !K.stripes && !K.dog) Fl.Fill(0, K.body); else Dense(tl, Fine(), 0, (b, u) => c.Disc(b.x, b.y, b.r + 1.5, Band(u, TailBand) ? K.stripe : Coat(u, K.tailA, K.tailB, 0), Fl)); };
             Action headA = () => { Fh.SoftEdge(K.soft, Sm(0, 4, dh), U); Head(Fh, c0, front, ear, inner, sx, sz, sr); };
             List<KeyValuePair<double, Action>> order = new List<KeyValuePair<double, Action>> { new KeyValuePair<double, Action>(0, body), new KeyValuePair<double, Action>(td, tailA), new KeyValuePair<double, Action>(dh, headA) }; order.Sort((a, b) => a.Key.CompareTo(b.Key)); foreach (KeyValuePair<double, Action> z in order) z.Value();
             // ---- phần tay thật sự nằm trước mặt
             if (dh > 0) foreach (Leg l in legs) if (l.m > .06)
                     {
                         int i = l.b.Count; while (i > 0) { B b = l.b[i - 1]; double x = b.x - c0.x, y = b.y - c0.y, h2 = R * R * .95 - x * x - y * y; if (b.d + b.r * .6 < c0.d + (h2 > 0 ? Math.Sqrt(h2) : 0)) break; i--; }
-                        List<B> bs = l.b.GetRange(i, l.b.Count - i); if (bs.Count < 2) continue; Field Fa = New().Add(bs, 3); double n = l.b.Count - 1; int i0 = i; Fa.SoftEdge(K.soft, 1, U); Dense(bs, Fine(), 0, (b, u) => c.Disc(b.x, b.y, b.r + .3, Coat((i0 + u * (bs.Count - 1)) / n, .3, .85, 0), Fa));
+                        List<B> bs = l.b.GetRange(i, l.b.Count - i); if (bs.Count < 2) continue; Field Fa = New().Add(bs, 3); double n = l.b.Count - 1; int i0 = i; Fa.SoftEdge(K.soft, 1, U); Dense(bs, Fine(), 0, (b, u) => c.Disc(b.x, b.y, b.r + .3, Coat((i0 + u * (bs.Count - 1)) / n, K.legA, K.legB, 0), Fa));
                     }
             if (!K.flat) U.Rim(K.shade, K.lite); Orbit(c0, true); Emotes(c0);
         }
 
         void Head(Field Fh, B c0, double front, List<B>[] ear, List<B>[] inner, double sx, double sz, double sr)
         {
-            Fh.Fill(0, K.body); if (K.id != "den") foreach (List<B> e in ear) for (int i = 0; i < e.Count; i++) c.Disc(e[i].x, e[i].y, e[i].r + .3, Coat(i / 15.0, -.25, .42, 0), Fh);
+            Fh.Fill(0, K.body); if (K.id != "den") foreach (List<B> e in ear) for (int i = 0; i < e.Count; i++) c.Disc(e[i].x, e[i].y, e[i].r + .3, K.dog ? Rgba.Mix(K.body, K.earTip, Sm(.1, .8, i / 15.0)) : Coat(i / 15.0, -.25, .42, 0), Fh);
             double fa = Sm(.12, .4, front); if (K.earIn && fa > 0) foreach (List<B> e in inner) foreach (B b in e) c.Disc(b.x, b.y, b.r, K.ear.Alpha(fa), Fh);
             if (K.earIn || !K.flat) c.Ellipse(c0.x, c0.y, 1, 0, 0, 1, R * .98, K.body, Fh, r => { double t = (r * .98 - .55) / .43; return K.body.Alpha(t <= 0 ? 1 : t < .7 ? L(1, .9, t / .7) : L(.9, 0, (t - .7) / .3)); });
             if (K.mask) foreach (double[] z in new[] { new[] { 0, -.32, .62, .95 }, new[] { .34, -.3, .5, .7 }, new[] { -.34, -.3, .5, .7 }, new[] { 0, .08, .4, .7 }, new[] { .42, .02, .42, .5 }, new[] { -.42, .02, .42, .5 }, new[] { 0, .4, .26, .5 } })
@@ -256,6 +260,7 @@ namespace MeoTheoChuot
                 }
             if (K.stripes) foreach (double[] z in new[] { new[] { 0, .62, 0, 2.1, 1.25 }, new[] { .3, .66, .42, 1.9, 1.05 }, new[] { -.3, .66, -.42, 1.9, 1.05 }, new[] { 1.02, .02, 1.6, .12, .85 }, new[] { -1.02, .02, -1.6, .12, .85 }, new[] { 1.0, -.24, 1.55, -.2, .8 }, new[] { -1.0, -.24, -1.55, -.2, .8 } })
                     for (int i = 0; i <= 22; i++) { double u = i / 22.0; Spot q = At(L(z[0], z[2], u), L(z[1], z[3], u)); if (q.n > -.05) c.Disc(q.x, q.y, z[4] * Math.Sqrt(Math.Max(.03, 1 - (2 * u - 1) * (2 * u - 1))) * Sm(-.05, .3, q.n), K.stripe, Fh); }
+            if (K.dog) DogFace(Fh, c0, front, sx, sz, sr);
             // ---- mắt: lòng đen lớn, viền màu, 2 đốm sáng
             double lid = Cl(m.p(J.lid), 0, 1), hap = Cl(m.p(J.happy), 0, 1), dz = Cl(m.p(J.diz), 0, 1), wd = 1 + .13 * m.p(J.wide);
             foreach (int s in new[] { 1, -1 })
@@ -271,7 +276,28 @@ namespace MeoTheoChuot
                 if (sh > .55) { double y0 = L(-.1, .3, hap) * r, b = L(.62, -.75, hap) * r * 1.5; double[] pt = new double[22]; for (int i = 0; i <= 10; i++) { double u = i / 10.0, x = L(-r * .92, r * .92, u), y = Bz(y0, b, y0, u); pt[i * 2] = e.x + m0 * x + m1 * y; pt[i * 2 + 1] = e.y + m1 * x + m3 * y; } c.Poly(pt, false, 1.35, K.lid.Alpha(al * Sm(.55, .9, sh)), Fh); }
                 if (dz > .1) { c.Ellipse(e.x, e.y, m0, m1, m1, m3, r * 1.05, K.dizzy.Alpha(al * dz), Fh); double[] pt = new double[88]; for (int i = 0; i < 44; i++) { double a = i * .3, q = r * .98 * a / 13, x = Cos(a + m.t * 7) * q, y = Sin(a + m.t * 7) * q; pt[i * 2] = e.x + m0 * x + m1 * y; pt[i * 2 + 1] = e.y + m1 * x + m3 * y; } c.Poly(pt, false, .95, Rgba.Hex(0x24130f).Alpha(al * dz), Fh); }
             }
+            if (K.dog) { DogNose(front, sx, sz, sr); return; }
             if (!K.flat && front > -.3) { double a = Cos(.38), b = Sin(.38); B o = Pr(H(sx + a * sr, 0, sz + b * sr)), i = Pr(H(sx + a * (sr - 1), 0, sz + b * (sr - 1))); double n = o.d - i.d; if (n > -.1) { double al = Sm(-.1, .1, n); c.Ellipse(o.x, o.y, 1.65 * Math.Max(.55, Math.Min(1, Math.Abs(front) + .2)), 0, 0, 1.15, 1, K.nose.Alpha(al), null); c.Disc(o.x - .45, o.y - .4, .32, WHITE.Alpha(.6 * al), null); } }
+        }
+
+        /// <summary>Mảng kem trên mặt chó: hai má, cằm, mõm và hai chấm lông mày.</summary>
+        void DogFace(Field Fh, B c0, double front, double sx, double sz, double sr)
+        {
+            foreach (double[] z in new[] { new[] { .74, -.42, .5 }, new[] { -.74, -.42, .5 }, new[] { 1.12, -.5, .4 }, new[] { -1.12, -.5, .4 }, new[] { 0, -.62, .6 }, new[] { .4, .56, .115 }, new[] { -.4, .56, .115 } })
+            { Spot q = At(z[0], z[1]); if (q.n < .02) continue; double n = Math.Max(.08, q.n), ca = Cos(q.a), sa = Sin(q.a); c.Ellipse(q.x, q.y, ca * n, -sa, sa * n, ca, R * z[2], K.cream, Fh); }
+            foreach (double k in new[] { .72, 1 }) { B b = HB(sx * k, 0, sz * k, sr * (k < 1 ? 1.12 : 1) + .35); c.Disc(b.x, b.y, b.r, K.cream, Fh); }
+            double back = Sm(.02, .3, -front); if (back > 0) c.Disc(c0.x, c0.y, R * 1.02, K.body.Alpha(back), Fh); // nhìn từ sau thì sọ che mõm
+        }
+        void DogNose(double front, double sx, double sz, double sr)
+        {
+            double a = Cos(.5), b = Sin(.5); B o = Pr(H(sx + a * sr, 0, sz + b * sr)), i = Pr(H(sx + a * (sr - 1), 0, sz + b * (sr - 1))); double n = o.d - i.d, al = Sm(-.28, -.05, n); if (al <= 0) return;
+            double w = 2.35 * Math.Max(.62, Math.Min(1, Math.Abs(front) + .25)); c.Ellipse(o.x, o.y, w, 0, 0, 1.75, 1, K.nose.Alpha(al), null); c.Ellipse(o.x - w * .28, o.y - .65, w * .3, 0, 0, .42, 1, WHITE.Alpha(.75 * al), null);
+        }
+        /// <summary>Ngực và bụng kem của chó, bám theo thân nên xoay hướng nào cũng đúng chỗ.</summary>
+        void Belly(List<B> tor, V ch, Field Ft)
+        {
+            for (int i = 2; i < tor.Count; i++) { B b = tor[i]; double u = i / 9.0; V z = f.W(L(f.hip.x, ch.x, u), 0, L(f.hip.z, ch.z, u) - 6.2); B q = Pr(z); c.Disc(q.x, q.y, b.r * .6, K.cream, Ft); }
+            double fw = Pr(f.W(ch.x + 6, 0, ch.z)).d - Pr(f.W(ch.x, 0, ch.z)).d, r = 8.2 * Sm(-2.4, 2, fw); if (r > .4) { B q = Pr(f.W(ch.x + 5, 0, ch.z - 1.5)); c.Disc(q.x, q.y, r, K.cream, Ft); }
         }
 
         void GroundShadow(List<List<B>> all, double lf)
@@ -311,7 +337,13 @@ namespace MeoTheoChuot
                 double s = say, d = m.X * m.k > m.w * .72 ? -1 : 1, x = c0.x + d * R * .95, y = c0.y - R * 1.15; Func<double[], double[]> T = p => { double[] q = new double[p.Length]; for (int i = 0; i < p.Length; i += 2) { q[i] = x + p[i] * s; q[i + 1] = y + p[i + 1] * s; } return q; };
                 double[] box = new double[72]; double bx = d > 0 ? 0 : -27; for (int i = 0; i < 36; i++) { double a = (i + .5) * TAU / 36, ca = Cos(a), sa = Sin(a); box[i * 2] = bx + 13.5 + Math.Sign(ca) * 7.5 + ca * 6; box[i * 2 + 1] = -6.75 + Math.Sign(sa) * .25 + sa * 6; }
                 double[] t1 = T(box), t2 = T(new[] { d * 3, -3, -d * 2.5, 3.5, d * 9, -2 }); c.Poly(t1, true, 1.2 * s, INK, null); c.Poly(t2, true, 1.2 * s, INK, null); c.Poly(t1, true, 0, WHITE, null); c.Poly(t2, true, 0, WHITE, null);
-                double ox = d * 13.5 - 8.2, oy = -6.6; Action<double[]> S = p => { for (int i = 0; i < p.Length; i += 2) { p[i] += ox; p[i + 1] += oy; } c.Poly(T(p), false, 1.3 * s, INK, null); };
+                double ox = d * 13.5 - (K.dog ? 9.1 : 8.2), oy = -6.6; Action<double[]> S = p => { for (int i = 0; i < p.Length; i += 2) { p[i] += ox; p[i + 1] += oy; } c.Poly(T(p), false, 1.3 * s, INK, null); };
+                if (K.dog)
+                {   // Gâu!
+                    double[] g = new double[34]; for (int i = 0; i < 16; i++) { double a = -.65 - i * 5.45 / 15; g[i * 2] = 2.8 + Cos(a) * 2.75; g[i * 2 + 1] = Sin(a) * 2.75; } g[32] = 3.3; g[33] = .5; S(g);
+                    double[] v = new double[34]; for (int i = 0; i < 17; i++) { v[i * 2] = 9 + Cos(i * TAU / 16) * 1.85; v[i * 2 + 1] = 1 + Sin(i * TAU / 16) * 1.85; } S(v); S(new[] { 10.9, -.8, 10.9, 2.8 }); S(new[] { 7.7, -2.1, 9, -3.4, 10.3, -2.1 });
+                    double[] w = new double[22]; w[0] = 12.8; w[1] = -.8; for (int i = 0; i < 9; i++) { double a = PI - i * PI / 8; w[i * 2 + 2] = 14.35 + Cos(a) * 1.55; w[i * 2 + 3] = 1.25 + Sin(a) * 1.55; } w[20] = 15.9; w[21] = -.8; S(w); S(new[] { 15.9, -.8, 15.9, 2.8 }); S(new[] { 18.3, -2.8, 18.3, .8 }); S(new[] { 18.3, 2.75 }); return;
+                }
                 S(new[] { 0, 2.8, 0, -2.8, 2.3, .8, 4.6, -2.8, 4.6, 2.8 }); double[] e = new double[26]; e[0] = 6.3; e[1] = 1; for (int i = 0; i < 12; i++) { double a = -i * 5.2 / 11; e[i * 2 + 2] = 8.2 + Cos(a) * 1.85; e[i * 2 + 3] = 1 + Sin(a) * 1.85; } S(e); double[] o = new double[34]; for (int i = 0; i < 17; i++) { o[i * 2] = 13 + Cos(i * TAU / 16) * 1.85; o[i * 2 + 1] = 1 + Sin(i * TAU / 16) * 1.85; } S(o); S(new[] { 16.9, -2.8, 16.9, .8 }); S(new[] { 16.9, 2.75 });
             }
             if (m.p(J.lie) > .85) for (int i = 0; i < 3; i++) { double u = (m.t * .36 + i / 3.0) % 1, g = 4 + u * 6, x = c0.x + 8 + u * 7 + Sin(u * 6), y = c0.y - R - 4 - u * 20, a = Sin(u * PI), w = g * .23, h = g * .27; double[] z = { x - w, y - h, x + w, y - h, x - w, y + h, x + w, y + h }; c.Poly(z, false, g * .15 + 1.5, INK.Alpha(a * .75), null); c.Poly(z, false, g * .15, CREAM.Alpha(a), null); }

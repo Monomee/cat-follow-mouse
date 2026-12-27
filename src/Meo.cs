@@ -188,6 +188,8 @@ namespace MeoTheoChuot
 
         /// <summary>Tốc độ đuổi con trỏ: 1 = bình thường. Khi đang chạy thì thời gian của mèo trôi nhanh hơn, nên chân, cua và phanh vẫn khớp nhau.</summary>
         public double speed = 1;
+        /// <summary>true = chó: đuôi ngắn, dày, cuộn trên lưng và biết vẫy.</summary>
+        public bool dog; double wag, wagPh;
         /// <summary>Chạy mô phỏng thêm dt giây, chia nhỏ 120 bước mỗi giây để lò xo ổn định.</summary>
         public void Tick(double dt) { if (go && (drag || yplay <= 0)) dt *= speed; int n = Math.Max(1, (int)Math.Ceiling(dt * 120)); for (int i = 0; i < n; i++) Sim(dt / n); }
 
@@ -290,11 +292,13 @@ namespace MeoTheoChuot
             foreach (KeyValuePair<J, double[]> z in Tune) P[(int)z.Key].Step(q[z.Key], z.Value[0], z.Value[1], dt);
             // --- đuôi: chuỗi đốt có quán tính, đốt càng xa càng trễ
             V b = TailBase(new Rig(this)); double lie = p(J.lie), si = p(J.sit), yb0 = yh.x + yb.x + spinY; tail[0].x = X + b.x; tail[0].y = Y + b.y; tail[0].z = b.z;
-            double ea = L(L(.5 + p(J.tup) * .7 - run * .45, -.1, si), -.35, lie);
+            double ea = L(L(.5 + p(J.tup) * .7 - run * .45, -.1, si), -.35, lie), TS = dog ? 1.72 : Meo.TS;
+            // chó vẫy đuôi: chạy hoặc được cưng thì vẫy nhanh, ngồi lâu thì chậm lại, ngủ thì thôi
+            double glad = sleepy ? 0 : Math.Max(p(J.heart), act != null ? .7 : go ? .55 : idle < 4 ? .75 : .22); wag += (glad - wag) * Math.Min(1, dt * 3); wagPh += dt * (4 + 15 * wag); if (dog) ea = L(L(1.02 + p(J.tup) * .2 - run * .45, .28 + Sin(wagPh) * (.08 + .5 * wag), si), .85, lie);
             for (int i = 1; i <= TN; i++)
             {
-                double u = i / (double)TN; TailJoint a = tail[i], o = tail[i - 1]; double wv = Sin(t * 2.3 - u * 3.4), s6 = Sm(.6, 1, u); ea += L(L(.078 - .11 * s6 * 2.2 * (1 - run * .5) + wv * .03, .012 + .05 * s6, si), .004, lie);
-                double bb = yb0 + PI + wv * L(.32, .14, mv) * (1 - lie) * u * 1.3 + Sin(s1 - u * 3) * .25 * run * u + lieSide * (si * 3.3 * u * (1 - lie) * (1 - mv) + lie * 3.1 * u), ce = Cos(ea), W0 = L(40, 13, Math.Pow(u, .7)), Z0 = L(.9, .55, u);
+                double u = i / (double)TN; TailJoint a = tail[i], o = tail[i - 1]; double wv = Sin(t * 2.3 - u * 3.4), s6 = Sm(.6, 1, u); if (!dog) ea += L(L(.078 - .11 * s6 * 2.2 * (1 - run * .5) + wv * .03, .012 + .05 * s6, si), .004, lie);
+                if (dog) ea += L(.168, .092, si * (1 - lie)); double bb = dog ? yb0 + PI + lieSide * L(.3, 1.35, si * (1 - lie)) + Sin(wagPh - u * 1.1) * (.1 + .5 * wag) * (.45 + .55 * u) : yb0 + PI + wv * L(.32, .14, mv) * (1 - lie) * u * 1.3 + Sin(s1 - u * 3) * .25 * run * u + lieSide * (si * 3.3 * u * (1 - lie) * (1 - mv) + lie * 3.1 * u), ce = Cos(ea), W0 = L(40, dog ? 24 : 13, Math.Pow(u, .7)), Z0 = L(.9, .55, u);
                 double ax = o.x + Cos(bb) * ce * TS, ay = o.y + Sin(bb) * ce * TS, az = Math.Max(2.6, o.z + Sin(ea) * TS), kv = 1 - u * .35;
                 a.vx += (W0 * W0 * (ax - a.x) - 2 * Z0 * W0 * (a.vx - vx * kv)) * dt; a.vy += (W0 * W0 * (ay - a.y) - 2 * Z0 * W0 * (a.vy - vy * kv)) * dt; a.vz += (W0 * W0 * (az - a.z) - 2 * Z0 * W0 * a.vz) * dt;
                 double nx = a.x + a.vx * dt, ny = a.y + a.vy * dt, nz = Math.Max(2.4, a.z + a.vz * dt), dd = Math.Sqrt((nx - o.x) * (nx - o.x) + (ny - o.y) * (ny - o.y) + (nz - o.z) * (nz - o.z)); if (dd == 0) dd = 1; double r = TS / dd;
