@@ -1,0 +1,17 @@
+# Build output (build.bat tạo lại)
+*.exe
+*.pdb
+
+# Cài đặt riêng của từng máy, app tự tạo khi chạy
+cai-dat.ini
+
+# IDE / OS
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+bin/
+obj/
+Thumbs.db
+Desktop.ini

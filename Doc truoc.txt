@@ -1,0 +1,25 @@
+﻿MÈO THEO CHUỘT 1.0 (Windows 10/11)
+
+CHẠY
+  1. Giải nén cả thư mục, ví dụ vào D:\MeoTheoChuot
+  2. Bấm đúp MeoTheoChuot.exe. Không cần cài gì thêm.
+  3. Biểu tượng mặt mèo nằm ở góc phải thanh tác vụ (có thể trong mũi tên ^).
+     Bấm chuột phải vào đó để chọn mèo, đổi cỡ, bật cuộn len hoặc thoát.
+
+MÈO LÀM GÌ
+  Di chuột: chạy theo rồi ngồi cạnh con trỏ     Bấm trái / phải / giữa: vỗ trái / vỗ phải / vồ
+  Cuộn: lăn      Bấm đúp: nhảy                  Lắc nhẹ / mạnh: cưng nựng / chóng mặt
+  Đổi âm lượng: kêu                             Windows đang bận (con trỏ xoay): chờ tải
+  Để yên: ngồi, liếm chân, 25 giây sau thì ngủ
+
+SỬA CODE
+  src\Meo.cs  chuyển động     src\Ve.cs  hình vẽ và màu lông     src\App.cs  cửa sổ, chuột, menu
+  Sửa xong bấm đúp build.bat (nhớ thoát mèo trước).
+  Thêm mèo mới: thêm một mục vào Skin.Build trong Ve.cs.
+
+RIÊNG TƯ
+  App chỉ đọc vị trí con trỏ, nút chuột, mức âm lượng và kích thước cửa sổ đang mở.
+  Không đọc bàn phím, không vào mạng. Cài đặt lưu trong cai-dat.ini cạnh file exe.
+
+GỠ BỎ
+  Tắt "Khởi động cùng Windows" trong menu nếu đã bật, thoát mèo, rồi xoá thư mục.
