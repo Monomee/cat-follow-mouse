@@ -186,8 +186,10 @@ namespace MeoTheoChuot
         public bool Calm { get { return act == null && v == 0 && idle > 3 && yplay <= 0 && !drag && Math.Abs(yvx) + Math.Abs(yvy) < 4; } }
         void Puff(double x, double y, double r) { fx.Add(new Fx { x = x, y = y, r = r, l = 1 }); }
 
+        /// <summary>Tốc độ đuổi con trỏ: 1 = bình thường. Khi đang chạy thì thời gian của mèo trôi nhanh hơn, nên chân, cua và phanh vẫn khớp nhau.</summary>
+        public double speed = 1;
         /// <summary>Chạy mô phỏng thêm dt giây, chia nhỏ 120 bước mỗi giây để lò xo ổn định.</summary>
-        public void Tick(double dt) { int n = Math.Max(1, (int)Math.Ceiling(dt * 120)); for (int i = 0; i < n; i++) Sim(dt / n); }
+        public void Tick(double dt) { if (go && (drag || yplay <= 0)) dt *= speed; int n = Math.Max(1, (int)Math.Ceiling(dt * 120)); for (int i = 0; i < n; i++) Sim(dt / n); }
 
         void Sim(double dt)
         {

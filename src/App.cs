@@ -1,5 +1,5 @@
 // Mèo theo chuột - phần CỬA SỔ: cửa sổ trong suốt, đọc chuột, menu ở khay hệ thống.
-// App chỉ đọc vị trí con trỏ và nút chuột. Không đọc bàn phím, không vào mạng.
+// App chỉ đọc vị trí con trỏ và nút chuột (và đổi hình con trỏ nếu bật laser). Không đọc bàn phím, không vào mạng.
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -26,6 +26,11 @@ namespace MeoTheoChuot
         [StructLayout(LayoutKind.Sequential)] public struct BMI { public int size, w, h; public short planes, bits; public int comp, img, xp, yp, used, imp, colors; }
         [StructLayout(LayoutKind.Sequential)] public struct RID { public ushort page, usage; public int flags; public IntPtr hwnd; }
         [StructLayout(LayoutKind.Sequential)] public struct CURSOR { public int size, flags; public IntPtr h; public PT p; }
+        [StructLayout(LayoutKind.Sequential)] public struct ICONINFO { public bool icon; public int x, y; public IntPtr mask, color; }
+        [DllImport("user32")] public static extern IntPtr CreateIconIndirect(ref ICONINFO i);
+        [DllImport("gdi32")] public static extern IntPtr CreateBitmap(int w, int h, int planes, int bits, byte[] data);
+        [DllImport("user32")] public static extern bool SetSystemCursor(IntPtr h, int id);
+        [DllImport("user32")] public static extern bool SystemParametersInfo(int action, int n, IntPtr p, int flags);
         [DllImport("user32")] public static extern bool GetCursorPos(out PT p);
         [DllImport("user32")] public static extern bool GetCursorInfo(ref CURSOR c);
         [DllImport("user32")] public static extern IntPtr LoadCursor(IntPtr h, IntPtr id);
@@ -88,6 +93,32 @@ namespace MeoTheoChuot
         public void Close() { Show(false); if (bmp != IntPtr.Zero) { Win.SelectObject(dc, old); Win.DeleteObject(bmp); } Win.DeleteDC(dc); DestroyHandle(); }
     }
 
+    /// <summary>Đổi con trỏ của Windows thành chấm laser. Không ghi vào registry: tắt laser, thoát app hoặc đăng nhập lại là về con trỏ cũ.</summary>
+    static class Laser
+    {
+        // mũi tên, chữ I, chữ thập, mũi tên lên, bàn tay, trợ giúp. Giữ nguyên con trỏ bận (mèo cần để biết máy đang tải) và con trỏ kéo giãn (cần thấy hướng kéo).
+        static readonly int[] Ids = { 32512, 32513, 32515, 32516, 32649, 32651 }; static bool on;
+        public static void Set(bool v)
+        {
+            if (v == on) return; on = v; if (!v) { Win.SystemParametersInfo(0x57, 0, IntPtr.Zero, 0); return; } // SPI_SETCURSORS: nạp lại con trỏ của người dùng
+            int n = Math.Max(32, Win.GetSystemMetrics(13)); IntPtr bits; Win.BMI m = new Win.BMI { size = 40, w = n, h = -n, planes = 1, bits = 32 }; Win.ICONINFO i = new Win.ICONINFO { x = n / 2, y = n / 2 };
+            i.color = Win.CreateDIBSection(IntPtr.Zero, ref m, 0, out bits, IntPtr.Zero, 0); if (i.color == IntPtr.Zero) return; Marshal.Copy(Dot(n), 0, bits, n * n); i.mask = Win.CreateBitmap(n, n, 1, 1, new byte[(n + 15) / 16 * 2 * n]);
+            foreach (int id in Ids) { IntPtr h = Win.CreateIconIndirect(ref i); if (h != IntPtr.Zero) Win.SetSystemCursor(h, id); } // Windows giữ và tự huỷ con trỏ được giao
+            Win.DeleteObject(i.mask); Win.DeleteObject(i.color);
+        }
+        /// <summary>Điểm ảnh ARGB của chấm: lõi trắng hồng, viền đỏ, quầng sáng mờ dần.</summary>
+        static int[] Dot(int n)
+        {
+            int[] p = new int[n * n]; double c = n / 2;
+            for (int j = 0; j < p.Length; j++)
+            {
+                double x = j % n - c, y = j / n - c, r = Math.Sqrt(x * x + y * y) / c, glow = Math.Max(0, 1 - r), a = Math.Max(1 - Meo.Sm(.24, .36, r), .55 * glow * glow), white = 1 - Meo.Sm(.02, .24, r);
+                p[j] = Color.FromArgb((int)(255 * a), 255, (int)Meo.L(20, 235, white), (int)Meo.L(30, 235, white)).ToArgb();
+            }
+            return p;
+        }
+    }
+
     /// <summary>Đọc mức âm lượng của Windows để mèo kêu khi bạn chỉnh loa.</summary>
     class Volume
     {
@@ -135,6 +166,7 @@ namespace MeoTheoChuot
         // khoảng vẽ quanh mèo, tính bằng đơn vị mèo
         const double LEFT = 76, UP = 110, DOWN = 32, YL = 62, YU = 34, YD = 34; const string RUN = @"Software\Microsoft\Windows\CurrentVersion\Run", NAME = "MeoTheoChuot";
         static readonly object[][] Sizes = { new object[] { "Nhỏ", 1.0 }, new object[] { "Vừa", 1.4 }, new object[] { "To", 2.0 }, new object[] { "Rất to", 2.8 } };
+        static readonly object[][] Speeds = { new object[] { "Bình thường", 1.0 }, new object[] { "Nhanh", 2.0 }, new object[] { "Rất nhanh", 4.0 }, new object[] { "Bám sát con trỏ", 8.0 } };
         readonly Settings set = new Settings(); readonly Meo cat = new Meo(); readonly Overlay win = new Overlay(true), ball = new Overlay(false); readonly NotifyIcon tray = new NotifyIcon(); readonly ContextMenuStrip menu = new ContextMenuStrip(); readonly Volume volume = new Volume();
         readonly System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew(); Skin skin; int vx, vy, vw, vh; double dpi = 1; bool quit, hidden, covered; IntPtr waitCur, startCur, iconH; readonly bool log;
         double shake, shakeDir, shakeX, wakeX, wakeY, lastClick = -9, clickX, clickY, nextSlow, nextTop, nextMeow, busySince = -1, dragT; Win.PT cur; bool ballFront = true, clicks, wheel;
@@ -142,13 +174,14 @@ namespace MeoTheoChuot
         public App(bool logging)
         {
             log = logging; IntPtr dc = Win.GetDC(IntPtr.Zero); dpi = Math.Max(1, Win.GetDeviceCaps(dc, 88) / 96.0); Win.ReleaseDC(IntPtr.Zero, dc); waitCur = Win.LoadCursor(IntPtr.Zero, new IntPtr(32514)); startCur = Win.LoadCursor(IntPtr.Zero, new IntPtr(32650));
-            skin = Skin.Find(set.Get("meo", "den")); clicks = set.On("vo", true); wheel = set.On("lan", true); cat.yarnOn = set.On("len", false); cat.k = Scale(); Screens(); Win.GetCursorPos(out cur);
+            skin = Skin.Find(set.Get("meo", "den")); clicks = set.On("vo", true); wheel = set.On("lan", true); cat.yarnOn = set.On("len", false); cat.k = Scale(); cat.speed = Speed(); Laser.Set(set.On("laser", false)); Screens(); Win.GetCursorPos(out cur);
             Point(); cat.Place(Meo.Cl(cat.Tx - 160 * dpi, 60, cat.w - 60), Meo.Cl(cat.Ty + 60, 80, cat.h - 30)); cat.PlaceYarn(cat.w * .5, cat.h * .6); cat.pointer = true;
             win.onMessage = OnRaw; ball.onMessage = OnBall; Win.RID[] r = { new Win.RID { page = 1, usage = 2, flags = 0x100, hwnd = win.Handle } }; Win.RegisterRawInputDevices(r, 1, Marshal.SizeOf(typeof(Win.RID))); // chỉ đăng ký CHUỘT
             BuildMenu(); tray.ContextMenuStrip = menu; tray.Text = "Mèo theo chuột"; SetIcon(); tray.Visible = true; tray.DoubleClick += delegate { hidden = !hidden; };
             if (!set.On("dachao", false)) { set.Set("dachao", "1"); tray.ShowBalloonTip(8000, "Mèo đã tới!", "Bấm chuột phải vào mặt mèo ở góc phải thanh tác vụ (có thể nằm trong mũi tên ^) để chọn mèo, đổi cỡ hoặc thoát.", ToolTipIcon.None); }
         }
         double Scale() { double s; if (!double.TryParse(set.Get("co", "1.4"), NumberStyles.Float, CultureInfo.InvariantCulture, out s)) s = 1.4; return Meo.Cl(s, .7, 4) * dpi; }
+        double Speed() { double s; if (!double.TryParse(set.Get("tocdo", "1"), NumberStyles.Float, CultureInfo.InvariantCulture, out s)) s = 1; return Meo.Cl(s, 1, 8); }
         void Screens()
         {
             int a = Win.GetSystemMetrics(76), b = Win.GetSystemMetrics(77), c = Win.GetSystemMetrics(78), d = Win.GetSystemMetrics(79); if (a == vx && b == vy && c == vw && d == vh) return;
@@ -234,14 +267,15 @@ namespace MeoTheoChuot
         void Pick(ToolStripMenuItem group, ToolStripMenuItem on) { foreach (ToolStripMenuItem i in group.DropDownItems) i.Checked = i == on; }
         void BuildMenu()
         {
-            ToolStripMenuItem cats = Item("Chọn mèo", null), size = Item("Kích thước", null), acts = Item("Động tác", null), opt = Item("Tuỳ chọn", null);
+            ToolStripMenuItem cats = Item("Chọn mèo", null), size = Item("Kích thước", null), speed = Item("Tốc độ đuổi", null), acts = Item("Động tác", null), opt = Item("Tuỳ chọn", null);
             foreach (Skin s in Skin.All) { Skin k = s; ToolStripMenuItem i = null; i = Item(k.name, delegate { skin = k; set.Set("meo", k.id); Pick(cats, i); SetIcon(); }); i.Checked = k == skin; cats.DropDownItems.Add(i); }
             foreach (object[] z in Sizes) { double v = (double)z[1]; ToolStripMenuItem i = null; i = Item((string)z[0], delegate { set.Set("co", v.ToString(CultureInfo.InvariantCulture)); cat.Resize(Scale()); Pick(size, i); }); i.Checked = Math.Abs(v * dpi - cat.k) < .01; size.DropDownItems.Add(i); }
+            foreach (object[] z in Speeds) { double v = (double)z[1]; ToolStripMenuItem i = null; i = Item((string)z[0], delegate { set.Set("tocdo", v.ToString(CultureInfo.InvariantCulture)); cat.speed = v; Pick(speed, i); }); i.Checked = Math.Abs(v - cat.speed) < .01; speed.DropDownItems.Add(i); }
             foreach (Act a in Meo.Acts) { string id = a.id; acts.DropDownItems.Add(Item(a.name, delegate { wakeX = cat.Tx = cur.x - vx; wakeY = cat.Ty = cur.y - vy; cat.Play(id); })); }
             opt.DropDownItems.Add(Toggle("Vỗ khi bấm chuột", "vo", true, on => clicks = on)); opt.DropDownItems.Add(Toggle("Lăn khi cuộn chuột", "lan", true, on => wheel = on)); opt.DropDownItems.Add(Toggle("Kêu khi đổi âm lượng", "keu", true, null)); opt.DropDownItems.Add(Toggle("Tự ẩn khi có app toàn màn hình", "an", true, null)); opt.DropDownItems.Add(Toggle("Viền sáng (hợp nền tối)", "viensang", false, null));
             ToolStripMenuItem auto = Item("Khởi động cùng Windows", null); auto.Checked = AutoStart(null); auto.Click += delegate { auto.Checked = AutoStart(!auto.Checked); }; opt.DropDownItems.Add(auto);
             ToolStripMenuItem hide = Item("Tạm ẩn mèo", delegate { hidden = !hidden; }); menu.Opening += delegate { hide.Checked = hidden; };
-            menu.Items.AddRange(new ToolStripItem[] { cats, size, acts, Toggle("Cuộn len để chơi", "len", false, on => { cat.yarnOn = on; cat.drag = false; if (on) cat.PlaceYarn(Meo.Cl(cat.X * cat.k + 90 * cat.k, 40, cat.w - 40), Meo.Cl(cat.Y * Meo.SE * cat.k, 60, cat.h - 60)); }), opt, new ToolStripSeparator(), hide, Item("Thoát", delegate { quit = true; }) });
+            menu.Items.AddRange(new ToolStripItem[] { cats, size, speed, acts, Toggle("Con trỏ thành chấm laser", "laser", false, Laser.Set), Toggle("Cuộn len để chơi", "len", false, on => { cat.yarnOn = on; cat.drag = false; if (on) cat.PlaceYarn(Meo.Cl(cat.X * cat.k + 90 * cat.k, 40, cat.w - 40), Meo.Cl(cat.Y * Meo.SE * cat.k, 60, cat.h - 60)); }), opt, new ToolStripSeparator(), hide, Item("Thoát", delegate { quit = true; }) });
         }
         /// <summary>null = chỉ xem; true/false = bật/tắt. Chỉ ghi vào mục khởi động của riêng tài khoản bạn.</summary>
         static bool AutoStart(bool? on)
@@ -269,7 +303,8 @@ namespace MeoTheoChuot
                 if (!first) { MessageBox.Show("Mèo đang chạy rồi. Tìm biểu tượng mặt mèo ở góc phải thanh tác vụ nhé.", "Mèo theo chuột"); return; }
                 try { if (!Win.SetProcessDpiAwarenessContext(new IntPtr(-4))) Win.SetProcessDPIAware(); } catch { try { Win.SetProcessDPIAware(); } catch { } }
                 Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false); double limit = 0; bool log = args.Length > 1 && args[0] == "--thu" && double.TryParse(args[1], NumberStyles.Float, CultureInfo.InvariantCulture, out limit);
-                new App(log).Run(limit);
+                AppDomain.CurrentDomain.UnhandledException += delegate { Laser.Set(false); }; // app lỗi cũng phải trả lại con trỏ
+                try { new App(log).Run(limit); } finally { Laser.Set(false); }
             }
         }
     }
