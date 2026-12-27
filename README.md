@@ -4,13 +4,11 @@ Một bé mèo (hoặc chó Shiba) sống trên màn hình Windows: chạy theo 
 
 Viết bằng C# thuần với WinForms, hình vẽ hoàn toàn bằng code, không dùng thư viện ngoài.
 
-## Cài và chạy
+## Tải và chạy
 
-Cần Windows 10/11 64-bit. Repo chỉ có mã nguồn, bạn tự build bằng trình biên dịch có sẵn trong Windows, không phải cài thêm gì:
+**[Tải MeoTheoChuot.exe](https://github.com/Monomee/cat-follow-mouse/releases/latest/download/MeoTheoChuot.exe)** (Windows 10/11 64-bit), để vào một thư mục riêng rồi bấm đúp. Không cần cài đặt.
 
-1. Tải mã nguồn về: `git clone https://github.com/Monomee/cat-follow-mouse.git`, hoặc **Code → Download ZIP** rồi giải nén.
-2. Bấm đúp `build.bat` để tạo `MeoTheoChuot.exe`.
-3. Bấm đúp `MeoTheoChuot.exe`.
+File chưa có chữ ký số nên Windows SmartScreen có thể cảnh báo ở lần mở đầu tiên. Nếu muốn chắc chắn, bạn có thể [tự build từ mã nguồn](#tự-build). Các bản đã phát hành nằm ở trang [Releases](https://github.com/Monomee/cat-follow-mouse/releases).
 
 Biểu tượng mặt thú cưng nằm ở góc phải thanh tác vụ (có thể trong mũi tên `^`). Bấm chuột phải vào đó để mở menu.
 
@@ -47,6 +45,13 @@ Biểu tượng mặt thú cưng nằm ở góc phải thanh tác vụ (có th�
 App chỉ đọc vị trí con trỏ, nút chuột, bánh xe, mức âm lượng và kích thước cửa sổ đang mở. Không đọc bàn phím, không vào mạng.
 
 Cài đặt lưu trong `cai-dat.ini` cạnh file exe, hoặc trong `%APPDATA%\MeoTheoChuot` nếu thư mục đó không cho ghi.
+
+## Tự build
+
+Dùng trình biên dịch có sẵn trong Windows, không phải cài thêm gì:
+
+1. `git clone https://github.com/Monomee/cat-follow-mouse.git`, hoặc **Code → Download ZIP** rồi giải nén.
+2. Bấm đúp `build.bat` để tạo `MeoTheoChuot.exe`.
 
 ## Sửa code
 
