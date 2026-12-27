@@ -1,5 +1,7 @@
 # Mèo theo chuột
 
+![Mèo mướp rồi chó Shiba chạy theo chấm laser, vỗ, vồ, lăn và sủa "Gâu!"](docs/demo.gif)
+
 Một bé mèo (hoặc chó Shiba) sống trên màn hình Windows: chạy theo con trỏ chuột, ngồi cạnh khi bạn dừng tay và ngủ khi bạn đi vắng. Bấm chuột xuyên qua được thú cưng nên không cản việc bạn đang làm.
 
 Viết bằng C# thuần với WinForms, hình vẽ hoàn toàn bằng code, không dùng thư viện ngoài.
