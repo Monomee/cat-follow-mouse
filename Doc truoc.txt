@@ -3,29 +3,29 @@
 CHẠY
   1. Giải nén cả thư mục, ví dụ vào D:\MeoTheoChuot
   2. Bấm đúp MeoTheoChuot.exe. Không cần cài gì thêm.
-  3. Biểu tượng mặt mèo nằm ở góc phải thanh tác vụ (có thể trong mũi tên ^).
-     Bấm chuột phải vào đó để chọn mèo, đổi cỡ, chỉnh tốc độ đuổi, bật chấm laser,
+  3. Biểu tượng mặt mèo (hoặc chó) nằm ở góc phải thanh tác vụ (có thể trong mũi tên ^).
+     Bấm chuột phải vào đó để chọn mèo hoặc chó, đổi cỡ, chỉnh tốc độ đuổi, bật chấm laser,
      bật cuộn len hoặc thoát.
 
-MÈO LÀM GÌ
+MÈO / CHÓ LÀM GÌ
   Di chuột: chạy theo rồi ngồi cạnh con trỏ     Bấm trái / phải / giữa: vỗ trái / vỗ phải / vồ
   Cuộn: lăn      Bấm đúp: nhảy                  Lắc nhẹ / mạnh: cưng nựng / chóng mặt
-  Đổi âm lượng: kêu                             Windows đang bận (con trỏ xoay): chờ tải
+  Đổi âm lượng: kêu / sủa                       Windows đang bận (con trỏ xoay): chờ tải
   Để yên: ngồi, liếm chân, 25 giây sau thì ngủ
 
 CHẤM LASER
   Bật trong menu: con trỏ Windows thành chấm đỏ. Con trỏ bận và con trỏ kéo giãn giữ nguyên;
-  app nào tự vẽ con trỏ riêng thì vẫn hiện con trỏ của app đó. Thoát mèo là con trỏ về như cũ.
-  Nếu mèo bị tắt ngang (Task Manager) mà chấm đỏ còn: mở lại mèo rồi tắt laser, hoặc đăng nhập lại Windows.
+  app nào tự vẽ con trỏ riêng thì vẫn hiện con trỏ của app đó. Thoát app là con trỏ về như cũ.
+  Nếu app bị tắt ngang (Task Manager) mà chấm đỏ còn: mở lại app rồi tắt laser, hoặc đăng nhập lại Windows.
 
 SỬA CODE
   src\Meo.cs  chuyển động     src\Ve.cs  hình vẽ và màu lông     src\App.cs  cửa sổ, chuột, menu
-  Sửa xong bấm đúp build.bat (nhớ thoát mèo trước).
-  Thêm mèo mới: thêm một mục vào Skin.Build trong Ve.cs.
+  Sửa xong bấm đúp build.bat (nhớ thoát app trước).
+  Thêm thú mới: thêm một mục vào Skin.Build trong Ve.cs.
 
 RIÊNG TƯ
   App chỉ đọc vị trí con trỏ, nút chuột, mức âm lượng và kích thước cửa sổ đang mở.
   Không đọc bàn phím, không vào mạng. Cài đặt lưu trong cai-dat.ini cạnh file exe.
 
 GỠ BỎ
-  Tắt "Khởi động cùng Windows" trong menu nếu đã bật, thoát mèo, rồi xoá thư mục.
+  Tắt "Khởi động cùng Windows" trong menu nếu đã bật, thoát app, rồi xoá thư mục.

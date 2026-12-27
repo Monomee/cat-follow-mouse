@@ -177,8 +177,8 @@ namespace MeoTheoChuot
             skin = Skin.Find(set.Get("meo", "den")); cat.dog = skin.dog; clicks = set.On("vo", true); wheel = set.On("lan", true); cat.yarnOn = set.On("len", false); cat.k = Scale(); cat.speed = Speed(); Laser.Set(set.On("laser", false)); Screens(); Win.GetCursorPos(out cur);
             Point(); cat.Place(Meo.Cl(cat.Tx - 160 * dpi, 60, cat.w - 60), Meo.Cl(cat.Ty + 60, 80, cat.h - 30)); cat.PlaceYarn(cat.w * .5, cat.h * .6); cat.pointer = true;
             win.onMessage = OnRaw; ball.onMessage = OnBall; Win.RID[] r = { new Win.RID { page = 1, usage = 2, flags = 0x100, hwnd = win.Handle } }; Win.RegisterRawInputDevices(r, 1, Marshal.SizeOf(typeof(Win.RID))); // chỉ đăng ký CHUỘT
-            BuildMenu(); tray.ContextMenuStrip = menu; tray.Text = "Mèo theo chuột"; SetIcon(); tray.Visible = true; tray.DoubleClick += delegate { hidden = !hidden; };
-            if (!set.On("dachao", false)) { set.Set("dachao", "1"); tray.ShowBalloonTip(8000, "Mèo đã tới!", "Bấm chuột phải vào mặt mèo ở góc phải thanh tác vụ (có thể nằm trong mũi tên ^) để chọn mèo, đổi cỡ hoặc thoát.", ToolTipIcon.None); }
+            BuildMenu(); tray.ContextMenuStrip = menu; SetIcon(); tray.Visible = true; tray.DoubleClick += delegate { hidden = !hidden; };
+            if (!set.On("dachao", false)) { set.Set("dachao", "1"); tray.ShowBalloonTip(8000, "Thú cưng đã tới!", "Bấm chuột phải vào mặt thú cưng ở góc phải thanh tác vụ (có thể nằm trong mũi tên ^) để chọn mèo hoặc chó, đổi cỡ hoặc thoát.", ToolTipIcon.None); }
         }
         double Scale() { double s; if (!double.TryParse(set.Get("co", "1.4"), NumberStyles.Float, CultureInfo.InvariantCulture, out s)) s = 1.4; return Meo.Cl(s, .7, 4) * dpi; }
         double Speed() { double s; if (!double.TryParse(set.Get("tocdo", "1"), NumberStyles.Float, CultureInfo.InvariantCulture, out s)) s = 1; return Meo.Cl(s, 1, 8); }
@@ -274,7 +274,7 @@ namespace MeoTheoChuot
             foreach (Act a in Meo.Acts) { string id = a.id; acts.DropDownItems.Add(Item(a.name, delegate { wakeX = cat.Tx = cur.x - vx; wakeY = cat.Ty = cur.y - vy; cat.Play(id); })); }
             opt.DropDownItems.Add(Toggle("Vỗ khi bấm chuột", "vo", true, on => clicks = on)); opt.DropDownItems.Add(Toggle("Lăn khi cuộn chuột", "lan", true, on => wheel = on)); opt.DropDownItems.Add(Toggle("Kêu khi đổi âm lượng", "keu", true, null)); opt.DropDownItems.Add(Toggle("Tự ẩn khi có app toàn màn hình", "an", true, null)); opt.DropDownItems.Add(Toggle("Viền sáng (hợp nền tối)", "viensang", false, null));
             ToolStripMenuItem auto = Item("Khởi động cùng Windows", null); auto.Checked = AutoStart(null); auto.Click += delegate { auto.Checked = AutoStart(!auto.Checked); }; opt.DropDownItems.Add(auto);
-            ToolStripMenuItem hide = Item("Tạm ẩn mèo", delegate { hidden = !hidden; }); menu.Opening += delegate { hide.Checked = hidden; };
+            ToolStripMenuItem hide = Item("Tạm ẩn thú", delegate { hidden = !hidden; }); menu.Opening += delegate { hide.Checked = hidden; };
             menu.Items.AddRange(new ToolStripItem[] { cats, size, speed, acts, Toggle("Con trỏ thành chấm laser", "laser", false, Laser.Set), Toggle("Cuộn len để chơi", "len", false, on => { cat.yarnOn = on; cat.drag = false; if (on) cat.PlaceYarn(Meo.Cl(cat.X * cat.k + 90 * cat.k, 40, cat.w - 40), Meo.Cl(cat.Y * Meo.SE * cat.k, 60, cat.h - 60)); }), opt, new ToolStripSeparator(), hide, Item("Thoát", delegate { quit = true; }) });
         }
         /// <summary>null = chỉ xem; true/false = bật/tắt. Chỉ ghi vào mục khởi động của riêng tài khoản bạn.</summary>
@@ -284,7 +284,7 @@ namespace MeoTheoChuot
         }
         void SetIcon()
         {
-            using (Bitmap b = Face(skin, 32)) { IntPtr h = b.GetHicon(); tray.Icon = Icon.FromHandle(h); if (iconH != IntPtr.Zero) Win.DestroyIcon(iconH); iconH = h; }
+            tray.Text = skin.dog ? "Chó theo chuột" : "Mèo theo chuột"; using (Bitmap b = Face(skin, 32)) { IntPtr h = b.GetHicon(); tray.Icon = Icon.FromHandle(h); if (iconH != IntPtr.Zero) Win.DestroyIcon(iconH); iconH = h; }
         }
         /// <summary>Vẽ mặt mèo làm biểu tượng.</summary>
         public static Bitmap Face(Skin s, int n)
@@ -300,7 +300,7 @@ namespace MeoTheoChuot
         {
             bool first; using (Mutex one = new Mutex(true, "MeoTheoChuot.MotConThoi", out first))
             {
-                if (!first) { MessageBox.Show("Mèo đang chạy rồi. Tìm biểu tượng mặt mèo ở góc phải thanh tác vụ nhé.", "Mèo theo chuột"); return; }
+                if (!first) { MessageBox.Show("App đang chạy rồi. Tìm biểu tượng mặt mèo hoặc chó ở góc phải thanh tác vụ nhé.", "Mèo theo chuột"); return; }
                 try { if (!Win.SetProcessDpiAwarenessContext(new IntPtr(-4))) Win.SetProcessDPIAware(); } catch { try { Win.SetProcessDPIAware(); } catch { } }
                 Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false); double limit = 0; bool log = args.Length > 1 && args[0] == "--thu" && double.TryParse(args[1], NumberStyles.Float, CultureInfo.InvariantCulture, out limit);
                 AppDomain.CurrentDomain.UnhandledException += delegate { Laser.Set(false); }; // app lỗi cũng phải trả lại con trỏ
