@@ -10,7 +10,11 @@ Viết bằng C# thuần với WinForms, hình vẽ hoàn toàn bằng code, kh�
 
 **[Tải MeoTheoChuot.exe](https://github.com/Monomee/cat-follow-mouse/releases/latest/download/MeoTheoChuot.exe)** (Windows 10/11 64-bit), để vào một thư mục riêng rồi bấm đúp. Không cần cài đặt.
 
-File chưa có chữ ký số nên Windows SmartScreen có thể cảnh báo ở lần mở đầu tiên. Nếu muốn chắc chắn, bạn có thể [tự build từ mã nguồn](#tự-build). Các bản đã phát hành nằm ở trang [Releases](https://github.com/Monomee/cat-follow-mouse/releases).
+> **Windows hiện bảng xanh "Windows protected your PC"?** Đó là vì file chưa có chữ ký số. Bấm **More info**, rồi bấm **Run anyway**. Thường chỉ phải làm một lần cho mỗi bản tải về.
+>
+> Trên Windows 11 có bật Smart App Control, app có thể bị chặn hẳn và không có nút bỏ qua.
+
+Chỉ nên tải từ trang này. Nếu muốn chắc chắn, bạn có thể đọc code rồi [tự build](#tự-build). Các bản đã phát hành nằm ở trang [Releases](https://github.com/Monomee/cat-follow-mouse/releases).
 
 Biểu tượng mặt thú cưng nằm ở góc phải thanh tác vụ (có thể trong mũi tên `^`). Bấm chuột phải vào đó để mở menu.
 
